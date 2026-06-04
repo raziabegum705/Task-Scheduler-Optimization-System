@@ -1,0 +1,76 @@
+{
+  "tasks": [
+    {
+      "id": "T1",
+      "name": "Design Database Schema",
+      "duration": 30,
+      "deadline": 60,
+      "priority": 9,
+      "dependencies": [],
+      "value": 5
+    },
+    {
+      "id": "T2",
+      "name": "Setup Dev Environment",
+      "duration": 20,
+      "deadline": 40,
+      "priority": 10,
+      "dependencies": [],
+      "value": 3
+    },
+    {
+      "id": "T3",
+      "name": "Write Auth Module",
+      "duration": 45,
+      "deadline": 120,
+      "priority": 8,
+      "dependencies": ["T1", "T2"],
+      "value": 7
+    },
+    {
+      "id": "T4",
+      "name": "Build REST API",
+      "duration": 60,
+      "deadline": 200,
+      "priority": 7,
+      "dependencies": ["T3"],
+      "value": 9
+    },
+    {
+      "id": "T5",
+      "name": "Write Unit Tests",
+      "duration": 30,
+      "deadline": 240,
+      "priority": 6,
+      "dependencies": ["T4"],
+      "value": 6
+    },
+    {
+      "id": "T6",
+      "name": "Create Frontend UI",
+      "duration": 90,
+      "deadline": 300,
+      "priority": 7,
+      "dependencies": ["T4"],
+      "value": 8
+    },
+    {
+      "id": "T7",
+      "name": "Write Documentation",
+      "duration": 25,
+      "deadline": 350,
+      "priority": 4,
+      "dependencies": ["T5", "T6"],
+      "value": 4
+    },
+    {
+      "id": "T8",
+      "name": "Deploy to Production",
+      "duration": 20,
+      "deadline": 400,
+      "priority": 9,
+      "dependencies": ["T7"],
+      "value": 10
+    }
+  ]
+}

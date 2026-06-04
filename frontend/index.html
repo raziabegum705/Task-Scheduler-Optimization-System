@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Task Scheduler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --cream: #faf7f2;
+    --warm-white: #fffef9;
+    --sand: #e8e0d0;
+    --tan: #d4c8b0;
+    --ink: #1a1714;
+    --ink-60: rgba(26,23,20,0.60);
+    --ink-30: rgba(26,23,20,0.30);
+    --accent: #c0562a;
+    --accent-light: #f0e4dc;
+    --green: #2d6a4f;
+    --green-light: #d8ede3;
+    --yellow: #c8851a;
+    --yellow-light: #fdf3dc;
+    --blue: #2a5580;
+    --blue-light: #dceaf5;
+    --border: #e0d8c8;
+    --shadow: 0 2px 12px rgba(26,23,20,0.08);
+    --shadow-lg: 0 8px 40px rgba(26,23,20,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: var(--warm-white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  .logo-icon {
+    width: 32px; height: 32px;
+    background: var(--ink);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-icon svg { color: var(--warm-white); }
+  .logo-text { font-family: 'DM Serif Display', serif; font-size: 1.25rem; }
+  .logo-sub { font-size: 0.7rem; color: var(--ink-60); letter-spacing: .08em; text-transform: uppercase; }
+
+  .api-badge {
+    font-size: 0.75rem; font-weight: 500;
+    padding: 4px 10px; border-radius: 20px;
+    border: 1px solid var(--border);
+    color: var(--ink-60);
+    background: var(--cream);
+  }
+  .api-badge.connected { border-color: var(--green); color: var(--green); background: var(--green-light); }
+
+  /* ── Layout ── */
+  main { max-width: 1080px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+  /* ── Section titles ── */
+  .section-label {
+    font-size: 0.68rem; font-weight: 600; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--ink-60);
+    margin-bottom: 0.75rem;
+  }
+
+  /* ── Card ── */
+  .card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  /* ── Hero ── */
+  .hero {
+    text-align: center;
+    padding: 3rem 1rem 2.5rem;
+  }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.4rem);
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero p {
+    font-size: 1rem; color: var(--ink-60); max-width: 520px;
+    margin: 0 auto 2rem; line-height: 1.65;
+  }
+  .algo-pills { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+  .algo-pill {
+    padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 500;
+    border: 1.5px solid var(--border);
+    background: var(--warm-white); color: var(--ink-60);
+    cursor: pointer; transition: all .2s;
+  }
+  .algo-pill.active, .algo-pill:hover {
+    border-color: var(--ink); color: var(--ink); background: var(--ink);
+    color: var(--warm-white);
+  }
+
+  /* ── Form Grid ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 4px; }
+  .form-group label {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: .06em;
+    text-transform: uppercase; color: var(--ink-60);
+  }
+  .form-group input, .form-group select {
+    height: 40px; padding: 0 12px;
+    border: 1.5px solid var(--border); border-radius: 8px;
+    background: var(--cream); color: var(--ink);
+    font-family: inherit; font-size: 0.88rem;
+    transition: border-color .2s;
+    outline: none;
+  }
+  .form-group input:focus, .form-group select:focus {
+    border-color: var(--ink);
+  }
+
+  .btn {
+    height: 40px; padding: 0 20px; border: none; border-radius: 8px;
+    font-family: inherit; font-size: 0.88rem; font-weight: 500;
+    cursor: pointer; transition: all .18s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--ink); color: var(--warm-white); }
+  .btn-primary:hover { background: #333; transform: translateY(-1px); box-shadow: var(--shadow); }
+  .btn-secondary { background: var(--cream); color: var(--ink); border: 1.5px solid var(--border); }
+  .btn-secondary:hover { border-color: var(--ink); }
+  .btn-danger { background: #fce8e0; color: var(--accent); border: 1.5px solid #f0c8b8; }
+  .btn-danger:hover { background: #f8d5c8; }
+  .btn-sm { height: 30px; padding: 0 12px; font-size: 0.78rem; }
+
+  .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+
+  /* ── Task Table ── */
+  .task-table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.87rem; }
+  th {
+    font-size: 0.68rem; font-weight: 600; letter-spacing: .09em;
+    text-transform: uppercase; color: var(--ink-60);
+    padding: 10px 14px; text-align: left;
+    border-bottom: 1.5px solid var(--border);
+  }
+  td {
+    padding: 10px 14px; border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--cream); }
+
+  .dep-tag {
+    display: inline-block; padding: 2px 8px; border-radius: 12px;
+    background: var(--blue-light); color: var(--blue);
+    font-size: 0.72rem; font-weight: 500; margin: 1px;
+  }
+
+  /* ── Schedule output ── */
+  .gantt-wrap { overflow-x: auto; }
+  .gantt {
+    display: grid;
+    gap: 8px;
+    min-width: 600px;
+    padding: 1rem 0;
+  }
+  .gantt-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .gantt-label {
+    width: 160px; flex-shrink: 0;
+    font-size: 0.82rem; font-weight: 500;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .gantt-track {
+    flex: 1; height: 32px;
+    background: var(--sand);
+    border-radius: 6px;
+    position: relative;
+    overflow: visible;
+  }
+  .gantt-bar {
+    position: absolute;
+    height: 100%; border-radius: 6px;
+    display: flex; align-items: center; padding: 0 8px;
+    font-size: 0.72rem; font-weight: 600; color: white;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: transform .2s;
+  }
+  .gantt-bar:hover { transform: scaleY(1.1); z-index: 2; }
+  .gantt-bar.on-time { background: var(--green); }
+  .gantt-bar.late { background: var(--accent); }
+  .deadline-marker {
+    position: absolute;
+    top: -6px; bottom: -6px;
+    width: 2px; background: var(--accent);
+    opacity: 0.6;
+    border-radius: 2px;
+  }
+
+  /* ── Stats ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: var(--warm-white);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    text-align: center;
+  }
+  .stat-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 2rem; line-height: 1.1;
+  }
+  .stat-label {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--ink-60);
+    margin-top: 4px;
+  }
+  .stat-on-time .stat-value { color: var(--green); }
+  .stat-late .stat-value { color: var(--accent); }
+  .stat-value .stat-value { color: var(--blue); }
+
+  /* ── Badge ── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 8px; border-radius: 12px;
+    font-size: 0.72rem; font-weight: 600;
+  }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-red { background: var(--accent-light); color: var(--accent); }
+  .badge-yellow { background: var(--yellow-light); color: var(--yellow); }
+
+  /* ── Toast ── */
+  #toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--ink); color: var(--warm-white);
+    padding: 10px 18px; border-radius: 8px;
+    font-size: 0.85rem; font-weight: 500;
+    opacity: 0; transform: translateY(8px);
+    transition: all .25s; pointer-events: none;
+    z-index: 999;
+  }
+  #toast.show { opacity: 1; transform: translateY(0); }
+
+  /* ── Loader ── */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-top-color: var(--ink);
+    border-radius: 50%;
+    animation: spin .6s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Misc ── */
+  .divider { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+  .text-muted { color: var(--ink-60); }
+  .mt-1 { margin-top: 0.5rem; }
+  .mt-2 { margin-top: 1rem; }
+
+  .empty-state {
+    text-align: center; padding: 3rem 1rem;
+    color: var(--ink-60);
+  }
+  .empty-state svg { opacity: 0.25; margin-bottom: 1rem; }
+  .empty-state p { font-size: 0.9rem; }
+
+  @media (max-width: 600px) {
+    header { padding: 0 1rem; }
+    main { padding: 1.5rem 1rem; }
+    .hero h1 { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">TaskScheduler</div>
+      <div class="logo-sub">Algorithm Visualiser</div>
+    </div>
+  </div>
+  <span id="apiBadge" class="api-badge">● API offline</span>
+</header>
+
+<main>
+
+  <!-- Hero -->
+  <div class="hero">
+    <h1>Schedule smarter,<br><em>not harder.</em></h1>
+    <p>Visualise Greedy, EDF, and Dynamic Programming scheduling algorithms on your own task lists.</p>
+    <div class="algo-pills" id="algoPills">
+      <div class="algo-pill active" data-algo="greedy">Greedy</div>
+      <div class="algo-pill" data-algo="edf">Earliest Deadline First</div>
+      <div class="algo-pill" data-algo="dp">Dynamic Programming</div>
+    </div>
+  </div>
+
+  <!-- Add Task -->
+  <div class="section-label">Add a Task</div>
+  <div class="card">
+    <div class="form-grid">
+      <div class="form-group" style="grid-column: span 2">
+        <label>Task Name</label>
+        <input id="fName" type="text" placeholder="e.g. Build REST API" />
+      </div>
+      <div class="form-group">
+        <label>Duration (min)</label>
+        <input id="fDuration" type="number" min="1" value="30" />
+      </div>
+      <div class="form-group">
+        <label>Deadline (min)</label>
+        <input id="fDeadline" type="number" min="1" value="120" />
+      </div>
+      <div class="form-group">
+        <label>Priority (1–10)</label>
+        <input id="fPriority" type="number" min="1" max="10" value="5" />
+      </div>
+      <div class="form-group">
+        <label>Value</label>
+        <input id="fValue" type="number" min="1" value="5" />
+      </div>
+      <div class="form-group" style="grid-column: span 2">
+        <label>Dependencies (comma-separated IDs)</label>
+        <input id="fDeps" type="text" placeholder="e.g. T1, T2" />
+      </div>
+    </div>
+    <div id="dpBudgetRow" class="form-group mt-1" style="display:none; max-width:200px">
+      <label>Time Budget (min)</label>
+      <input id="fBudget" type="number" min="1" value="200" />
+    </div>
+    <div class="btn-row mt-2">
+      <button class="btn btn-primary" onclick="addTask()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Add Task
+      </button>
+      <button class="btn btn-secondary" onclick="loadSample()">Load Sample Data</button>
+      <button class="btn btn-secondary" onclick="clearTasks()">Clear All</button>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- Task List -->
+  <div class="section-label">Task Queue (<span id="taskCount">0</span>)</div>
+  <div class="card" id="taskListCard">
+    <div class="empty-state" id="emptyTasks">
+      <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/>
+        <line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/>
+      </svg>
+      <p>No tasks yet. Add a task above or load the sample data.</p>
+    </div>
+    <div class="task-table-wrap" id="taskTableWrap" style="display:none">
+      <table id="taskTable">
+        <thead><tr>
+          <th>ID</th><th>Name</th><th>Duration</th><th>Deadline</th>
+          <th>Priority</th><th>Value</th><th>Dependencies</th><th></th>
+        </tr></thead>
+        <tbody id="taskTbody"></tbody>
+      </table>
+    </div>
+    <div class="btn-row mt-2" id="scheduleRow" style="display:none">
+      <button class="btn btn-primary" id="scheduleBtn" onclick="runSchedule()">
+        ▶ Run Schedule
+      </button>
+    </div>
+  </div>
+
+  <hr class="divider" />
+
+  <!-- Results -->
+  <div id="resultsSection" style="display:none">
+    <div class="section-label">Schedule Results</div>
+
+    <div class="stats-row" id="statsRow"></div>
+
+    <div class="card">
+      <div class="section-label" style="margin-bottom:1rem">Gantt Chart</div>
+      <div class="gantt-wrap">
+        <div class="gantt" id="ganttChart"></div>
+      </div>
+    </div>
+
+    <div class="card mt-2">
+      <div class="section-label" style="margin-bottom:1rem">Task Details</div>
+      <div class="task-table-wrap">
+        <table>
+          <thead><tr>
+            <th>ID</th><th>Name</th><th>Start</th><th>End</th>
+            <th>Deadline</th><th>Status</th>
+          </tr></thead>
+          <tbody id="resultTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────────
+let tasks = [];
+let taskIdCounter = 1;
+let currentAlgo = 'greedy';
+const API = 'http://localhost:8000';
+let apiOnline = false;
+
+// ── API ping ───────────────────────────────────────────────────────────────
+async function checkApi() {
+  try {
+    const r = await fetch(API + '/', { signal: AbortSignal.timeout(2000) });
+    if (r.ok) {
+      apiOnline = true;
+      document.getElementById('apiBadge').textContent = '● API connected';
+      document.getElementById('apiBadge').className = 'api-badge connected';
+    }
+  } catch { /* offline */ }
+}
+checkApi();
+
+// ── Algorithm selector ─────────────────────────────────────────────────────
+document.querySelectorAll('.algo-pill').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.algo-pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    currentAlgo = pill.dataset.algo;
+    document.getElementById('dpBudgetRow').style.display = currentAlgo === 'dp' ? 'flex' : 'none';
+  });
+});
+
+// ── Add task ───────────────────────────────────────────────────────────────
+function addTask() {
+  const name = document.getElementById('fName').value.trim();
+  const duration = parseInt(document.getElementById('fDuration').value);
+  const deadline = parseInt(document.getElementById('fDeadline').value);
+  const priority = parseInt(document.getElementById('fPriority').value);
+  const value = parseInt(document.getElementById('fValue').value);
+  const depsRaw = document.getElementById('fDeps').value.trim();
+  const deps = depsRaw ? depsRaw.split(',').map(d => d.trim()).filter(Boolean) : [];
+
+  if (!name) { toast('Please enter a task name.'); return; }
+  if (!duration || duration < 1) { toast('Duration must be ≥ 1 min.'); return; }
+  if (!deadline || deadline < 1) { toast('Deadline must be ≥ 1 min.'); return; }
+
+  const id = 'T' + taskIdCounter++;
+  tasks.push({ id, name, duration, deadline, priority, value, dependencies: deps });
+  document.getElementById('fName').value = '';
+  document.getElementById('fDeps').value = '';
+  renderTaskTable();
+  toast('Task "' + name + '" added (' + id + ')');
+}
+
+function removeTask(id) {
+  tasks = tasks.filter(t => t.id !== id);
+  // Remove dangling dependencies
+  tasks.forEach(t => { t.dependencies = t.dependencies.filter(d => d !== id); });
+  renderTaskTable();
+  document.getElementById('resultsSection').style.display = 'none';
+}
+
+function clearTasks() {
+  tasks = []; taskIdCounter = 1;
+  renderTaskTable();
+  document.getElementById('resultsSection').style.display = 'none';
+}
+
+function renderTaskTable() {
+  const tbody = document.getElementById('taskTbody');
+  document.getElementById('taskCount').textContent = tasks.length;
+  const empty = document.getElementById('emptyTasks');
+  const wrap = document.getElementById('taskTableWrap');
+  const schedRow = document.getElementById('scheduleRow');
+
+  if (tasks.length === 0) {
+    empty.style.display = ''; wrap.style.display = 'none'; schedRow.style.display = 'none';
+    return;
+  }
+  empty.style.display = 'none'; wrap.style.display = ''; schedRow.style.display = '';
+
+  tbody.innerHTML = tasks.map(t => `
+    <tr>
+      <td><strong>${t.id}</strong></td>
+      <td>${t.name}</td>
+      <td>${t.duration} min</td>
+      <td>${t.deadline} min</td>
+      <td>${t.priority}</td>
+      <td>${t.value}</td>
+      <td>${t.dependencies.map(d => `<span class="dep-tag">${d}</span>`).join('')||'—'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="removeTask('${t.id}')">✕</button></td>
+    </tr>
+  `).join('');
+}
+
+// ── Sample data ────────────────────────────────────────────────────────────
+async function loadSample() {
+  const sample = [
+    { name:"Design DB Schema",    duration:30, deadline:60,  priority:9, value:5, dependencies:[] },
+    { name:"Setup Dev Env",       duration:20, deadline:40,  priority:10,value:3, dependencies:[] },
+    { name:"Write Auth Module",   duration:45, deadline:120, priority:8, value:7, dependencies:["T1","T2"] },
+    { name:"Build REST API",      duration:60, deadline:200, priority:7, value:9, dependencies:["T3"] },
+    { name:"Write Unit Tests",    duration:30, deadline:240, priority:6, value:6, dependencies:["T4"] },
+    { name:"Create Frontend UI",  duration:90, deadline:300, priority:7, value:8, dependencies:["T4"] },
+    { name:"Write Documentation", duration:25, deadline:350, priority:4, value:4, dependencies:["T5","T6"] },
+    { name:"Deploy to Production",duration:20, deadline:400, priority:9, value:10,dependencies:["T7"] },
+  ];
+  tasks = []; taskIdCounter = 1;
+  sample.forEach(t => {
+    tasks.push({ id:'T'+taskIdCounter++, ...t });
+  });
+  renderTaskTable();
+  toast('Sample data loaded — 8 tasks');
+}
+
+// ── Schedule ───────────────────────────────────────────────────────────────
+async function runSchedule() {
+  if (tasks.length === 0) { toast('Add some tasks first!'); return; }
+
+  const btn = document.getElementById('scheduleBtn');
+  btn.innerHTML = '<span class="spinner"></span> Scheduling…';
+  btn.disabled = true;
+
+  const budget = parseInt(document.getElementById('fBudget').value) || 300;
+
+  try {
+    let scheduled;
+    let totalValue = null;
+
+    if (apiOnline) {
+      const body = { tasks, algorithm: currentAlgo };
+      if (currentAlgo === 'dp') body.time_budget = budget;
+      const res = await fetch(API + '/schedule', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+      if (!res.ok) { const e = await res.json(); throw new Error(e.detail || 'API error'); }
+      const data = await res.json();
+      scheduled = data.scheduled;
+      totalValue = data.total_value;
+    } else {
+      // Client-side fallback
+      const result = clientSchedule(tasks, currentAlgo, budget);
+      scheduled = result.scheduled;
+      totalValue = result.totalValue;
+    }
+
+    renderResults(scheduled, totalValue);
+    toast('Schedule computed (' + currentAlgo.toUpperCase() + ')');
+  } catch (err) {
+    toast('Error: ' + err.message);
+  } finally {
+    btn.innerHTML = '▶ Run Schedule';
+    btn.disabled = false;
+  }
+}
+
+// ── Client-side fallback schedulers ───────────────────────────────────────
+function clientSchedule(tasks, algo, budget) {
+  const sorted = [...tasks];
+
+  if (algo === 'greedy') {
+    sorted.sort((a, b) => b.priority - a.priority);
+    return { scheduled: seqSchedule(sorted), totalValue: null };
+  }
+  if (algo === 'edf') {
+    sorted.sort((a, b) => a.deadline - b.deadline);
+    return { scheduled: seqSchedule(sorted), totalValue: null };
+  }
+  if (algo === 'dp') {
+    // Simple 0-1 knapsack by value
+    const n = tasks.length;
+    const dp = Array.from({length: n+1}, () => new Array(budget+1).fill(0));
+    for (let i = 1; i <= n; i++) {
+      const t = tasks[i-1];
+      for (let w = 0; w <= budget; w++) {
+        dp[i][w] = dp[i-1][w];
+        if (t.duration <= w) dp[i][w] = Math.max(dp[i][w], dp[i-1][w-t.duration] + t.value);
+      }
+    }
+    const selected = []; let w = budget;
+    for (let i = n; i > 0; i--) {
+      if (dp[i][w] !== dp[i-1][w]) { selected.push(tasks[i-1]); w -= tasks[i-1].duration; }
+    }
+    selected.sort((a,b) => a.deadline - b.deadline);
+    const sched = seqSchedule(selected);
+    return { scheduled: sched, totalValue: sched.reduce((s,t) => s+t.value, 0) };
+  }
+}
+
+function seqSchedule(tasks) {
+  let time = 0; const finTime = {};
+  return tasks.map(t => {
+    const depEnd = Math.max(0, ...t.dependencies.map(d => finTime[d] || 0));
+    const start = Math.max(time, depEnd);
+    const end = start + t.duration;
+    finTime[t.id] = end;
+    time = end;
+    return { ...t, start_time: start, end_time: end, status: end > t.deadline ? 'late' : 'scheduled' };
+  });
+}
+
+// ── Render results ─────────────────────────────────────────────────────────
+function renderResults(scheduled, totalValue) {
+  document.getElementById('resultsSection').style.display = '';
+
+  const onTime = scheduled.filter(t => t.status === 'scheduled').length;
+  const late = scheduled.filter(t => t.status === 'late').length;
+  const totalMin = scheduled.reduce((s, t) => s + t.duration, 0);
+
+  // Stats
+  const statsRow = document.getElementById('statsRow');
+  statsRow.innerHTML = `
+    <div class="stat-card stat-on-time">
+      <div class="stat-value">${onTime}</div>
+      <div class="stat-label">On Time</div>
+    </div>
+    <div class="stat-card stat-late">
+      <div class="stat-value">${late}</div>
+      <div class="stat-label">Late</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="font-size:1.6rem">${scheduled.length}</div>
+      <div class="stat-label">Scheduled</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="font-size:1.4rem">${totalMin}m</div>
+      <div class="stat-label">Total Time</div>
+    </div>
+    ${totalValue !== null ? `<div class="stat-card"><div class="stat-value" style="color:var(--blue);font-size:1.6rem">${totalValue}</div><div class="stat-label">Total Value</div></div>` : ''}
+  `;
+
+  // Gantt
+  const maxTime = Math.max(...scheduled.map(t => Math.max(t.end_time, t.deadline)));
+  const gantt = document.getElementById('ganttChart');
+  gantt.innerHTML = scheduled.map(t => {
+    const startPct = (t.start_time / maxTime) * 100;
+    const widthPct = (t.duration / maxTime) * 100;
+    const deadlinePct = (t.deadline / maxTime) * 100;
+    return `
+      <div class="gantt-row">
+        <div class="gantt-label" title="${t.name}">${t.id}: ${t.name}</div>
+        <div class="gantt-track">
+          <div class="gantt-bar ${t.status === 'scheduled' ? 'on-time' : 'late'}"
+            style="left:${startPct}%; width:${widthPct}%"
+            title="${t.start_time}–${t.end_time} min"
+          >${t.start_time}–${t.end_time}</div>
+          <div class="deadline-marker" style="left:${deadlinePct}%" title="Deadline: ${t.deadline}min"></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  // Detail table
+  const tbody = document.getElementById('resultTbody');
+  tbody.innerHTML = scheduled.map(t => `
+    <tr>
+      <td><strong>${t.id}</strong></td>
+      <td>${t.name}</td>
+      <td>${t.start_time} min</td>
+      <td>${t.end_time} min</td>
+      <td>${t.deadline} min</td>
+      <td><span class="badge ${t.status === 'scheduled' ? 'badge-green' : 'badge-red'}">
+        ${t.status === 'scheduled' ? '✓ On time' : '⚠ Late'}
+      </span></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────────
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
